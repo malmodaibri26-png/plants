@@ -7,5 +7,17 @@ struct Plant: Identifiable, Codable {
     var light: String = "Full Sun"
     var water: String = "20-50 ml"
     var wateringDays: String = "Every day"
-    var isDone: Bool = false
+    var lastWateredDate: Date? = nil
+
+    var isDone: Bool {
+        get {
+            guard let date = lastWateredDate else { return false }
+            return Calendar.current.isDateInToday(date)
+        }
+        set {
+            lastWateredDate = newValue ? Date() : nil
+        }
+    }
+
 }
+

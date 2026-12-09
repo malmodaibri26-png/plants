@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 
 struct ContentView: View {
 
@@ -6,6 +7,7 @@ struct ContentView: View {
     @AppStorage("hasStarted") private var hasStarted = false
     @State private var showAdd = false
     @State private var editingPlant: Plant?
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
 
@@ -15,6 +17,12 @@ struct ContentView: View {
             } else {
                 plantsScreen
             }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { store.objectWillChange.send() }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
+            store.objectWillChange.send()
         }
         .fullScreenCover(isPresented: $showAdd) {
             DesignSheet {
@@ -33,6 +41,7 @@ struct ContentView: View {
                 )
             }
         }
+        
     }
 
     private var plantsScreen: some View {
